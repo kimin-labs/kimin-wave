@@ -1,0 +1,141 @@
+<!-- File: templates/index.html - UPDATED WITH FULL PLAYER -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>kimini wave</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-music"></i> kimini wave
+            </a>
+            <div class="nav-links">
+                {% if user %}
+                    <span class="welcome">Welcome, {{ user.username }}</span>
+                    <a href="{{ url_for('upload') }}" class="btn btn-outline">
+                        <i class="fas fa-upload"></i> Upload Song
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="btn btn-logout">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-login">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                    <a href="{{ url_for('signup') }}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container">
+        <header class="page-header">
+            <h1><i class="fas fa-headphones-alt"></i> Latest Music</h1>
+            <p class="subtitle">Listen to the latest music from Tanzanian artists</p>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Songs Grid -->
+        <div class="songs-grid">
+            {% if songs %}
+                {% for song in songs %}
+                <div class="song-card" data-song-id="{{ song.id }}">
+                    <div class="song-cover">
+                        <img src="{{ url_for('static', filename='uploads/' + song.cover_image) }}" 
+                             alt="{{ song.title }}" 
+                             onerror="this.src='{{ url_for('static', filename='uploads/covers/default.jpg') }}'">
+                        <div class="play-overlay" onclick="playSong('{{ song.id }}')">
+                            <i class="fas fa-play"></i>
+                        </div>
+                    </div>
+                    <div class="song-info">
+                        <h3>{{ song.title }}</h3>
+                        <p class="artist"><i class="fas fa-user"></i> {{ song.artist }}</p>
+                        <p class="date"><i class="far fa-calendar"></i> {{ song.uploaded_at.strftime('%d %b %Y') }}</p>
+                    </div>
+                    
+                    <!-- CUSTOM AUDIO PLAYER -->
+                    <div class="custom-audio-player" id="player-{{ song.id }}">
+                        <audio preload="metadata" id="audio-{{ song.id }}">
+                            <source src="{{ url_for('static', filename='uploads/' + song.filename) }}" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                        
+                        <div class="player-controls">
+                            <button class="play-btn" onclick="togglePlay('{{ song.id }}')">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar" onclick="seek('{{ song.id }}', event)">
+                                    <div class="progress" id="progress-{{ song.id }}"></div>
+                                </div>
+                                <div class="time-display">
+                                    <span class="current-time" id="current-time-{{ song.id }}">0:00</span>
+                                    <span class="duration" id="duration-{{ song.id }}">0:00</span>
+                                </div>
+                            </div>
+                            
+                            <div class="volume-control">
+                                <button class="volume-btn" onclick="toggleMute('{{ song.id }}')">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <input type="range" class="volume-slider" min="0" max="100" value="80" 
+                                       oninput="setVolume('{{ song.id }}', this.value)">
+                            </div>
+                            
+                            <button class="download-btn" onclick="downloadSong('{{ song.filename }}')" 
+                                    title="Download song">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-music fa-3x"></i>
+                    <h3>No songs available</h3>
+                    <p>Be the first to upload a song!</p>
+                    <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload First Song
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 kimini wave</p>
+            <p class="footer-info">
+                Design by <a href="">kimin hub</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

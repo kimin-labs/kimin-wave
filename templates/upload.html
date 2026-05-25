@@ -1,0 +1,167 @@
+<!-- File: templates/upload.html - ADD PREVIEW SECTION -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kimini wave</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">
+                <i class="fas fa-music"></i> Kimini wave
+            </a>
+            <div class="nav-links">
+                <span class="welcome">Welcome, {{ user.username }}</span>
+                <a href="{{ url_for('index') }}" class="btn btn-outline">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <a href="{{ url_for('index') }}" class="back-home">
+            <i class="fas fa-arrow-left"></i> Back to Songs
+        </a>
+
+        <div class="upload-container">
+            <div class="upload-header">
+                <i class="fas fa-cloud-upload-alt fa-2x"></i>
+                <h1>Upload New Song</h1>
+                <p>Share your music with the world (MP3 files only)</p>
+            </div>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" class="upload-form">
+                <div class="form-group">
+                    <label for="title">
+                        <i class="fas fa-heading"></i> Song Title *
+                    </label>
+                    <input type="text" id="title" name="title" required 
+                           placeholder="Enter song title">
+                </div>
+
+                <div class="form-group">
+                    <label for="artist">
+                        <i class="fas fa-user"></i> Artist Name *
+                    </label>
+                    <input type="text" id="artist" name="artist" required 
+                           placeholder="Enter artist name" 
+                           value="{{ user.username }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="song_file">
+                        <i class="fas fa-file-audio"></i> Song File (MP3 only) *
+                    </label>
+                    <div class="file-upload">
+                        <input type="file" id="song_file" name="song_file" accept=".mp3" required 
+                               onchange="previewAudio()">
+                        <label for="song_file" class="file-label">
+                            <i class="fas fa-upload"></i> Choose MP3 File
+                        </label>
+                        <span class="file-name" id="song-file-name">No file chosen</span>
+                    </div>
+                    <small>Maximum size: 16MB. Only .mp3 files allowed.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="cover_image">
+                        <i class="fas fa-image"></i> Cover Image (Optional)
+                    </label>
+                    <div class="file-upload">
+                        <input type="file" id="cover_image" name="cover_image" accept=".jpg,.jpeg,.png"
+                               onchange="previewCover()">
+                        <label for="cover_image" class="file-label">
+                            <i class="fas fa-upload"></i> Choose Image
+                        </label>
+                        <span class="file-name" id="image-file-name">No file chosen</span>
+                    </div>
+                    <small>Allowed: JPG, JPEG, PNG. Leave empty for default cover.</small>
+                </div>
+
+                <!-- AUDIO PREVIEW SECTION -->
+                <div class="preview-section" id="preview-section" style="display: none;">
+                    <h3><i class="fas fa-play-circle"></i> Preview Your Song</h3>
+                    <div class="song-preview">
+                        <div class="preview-cover" id="preview-cover">
+                            <i class="fas fa-music"></i>
+                        </div>
+                        <div class="preview-info">
+                            <h4 id="preview-title">Song Title</h4>
+                            <p id="preview-artist">Artist Name</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview Audio Player -->
+                    <div class="custom-audio-player" id="preview-player">
+                        <audio preload="metadata" id="preview-audio"></audio>
+                        
+                        <div class="player-controls">
+                            <button class="play-btn" onclick="togglePreviewPlay()">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            
+                            <div class="progress-container">
+                                <div class="progress-bar" onclick="seekPreview(event)">
+                                    <div class="progress" id="preview-progress"></div>
+                                </div>
+                                <div class="time-display">
+                                    <span class="current-time" id="preview-current-time">0:00</span>
+                                    <span class="duration" id="preview-duration">0:00</span>
+                                </div>
+                            </div>
+                            
+                            <div class="volume-control">
+                                <button class="volume-btn" onclick="togglePreviewMute()">
+                                    <i class="fas fa-volume-up"></i>
+                                </button>
+                                <input type="range" class="volume-slider" min="0" max="100" value="80" 
+                                       oninput="setPreviewVolume(this.value)">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="reset" class="btn btn-outline" onclick="resetPreview()">
+                        <i class="fas fa-redo"></i> Clear All
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-cloud-upload-alt"></i> Upload Song
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 kimini wave - Upload your music today</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/upload-preview.js') }}"></script>
+</body>
+</html>
